@@ -2,7 +2,7 @@
 // Simulates two devices syncing through one cloud snapshot, using the real merge function from sync.js.
 const fs = require('fs');
 const src = fs.readFileSync(process.argv[2], 'utf8');
-const fnSrc = src.slice(src.indexOf('function sbMergeStates'), src.indexOf('/* ---------- client'));
+const fnSrc = src.slice(src.indexOf('function sbMergeStates'), src.indexOf('/* ---------- auth + sync client'));
 const { sbMergeStates, sbShareable } = new Function(fnSrc + '; return { sbMergeStates, sbShareable };')();
 const clone = x => JSON.parse(JSON.stringify(x));
 let failures = 0;

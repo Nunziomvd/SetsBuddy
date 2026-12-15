@@ -39,6 +39,7 @@ svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-widt
   position: sticky; top: 0; z-index: 5;
   padding: calc(var(--safe-t) + 14px) 18px 12px;
   background: linear-gradient(var(--bg) 70%, transparent);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
 }
 .topbar .kicker { font: 700 12px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--volt); }
 .topbar h1 { margin: 4px 0 0; font: 800 38px/0.95 var(--display); text-transform: uppercase; letter-spacing: .005em; }
@@ -273,7 +274,7 @@ input:focus, select:focus { outline: none; border-color: var(--volt); background
 .rest div { display: flex; gap: 6px; }
 .rest .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--volt); transition: width 1s linear; }
 .toast {
-  position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t) + 12px); z-index: 12;
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t) + 12px); z-index: 60;
   background: var(--volt); color: var(--volt-ink); padding: 12px 18px; border-radius: 14px;
   font: 700 15px/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .5); max-width: calc(100% - 32px); text-align: center;
@@ -329,3 +330,59 @@ body.locked { overflow: hidden; }
 .sync-dot.error { background: var(--danger); }
 @keyframes pulse { 50% { opacity: .3; } }
 .stack { display: grid; gap: 8px; }
+
+/* ---------- accounts ---------- */
+.avatar {
+  flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+  font: 800 19px/1 var(--display); margin-bottom: 2px;
+}
+.avatar svg.i { width: 20px; height: 20px; }
+.avatar.on { background: var(--volt); border-color: var(--volt); color: var(--volt-ink); }
+.avatar.here { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--volt); }
+.avatar.on.here { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(215, 255, 60, .45); }
+
+.profile { display: flex; align-items: center; gap: 16px; }
+.avatar-lg {
+  flex-shrink: 0; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--volt); color: var(--volt-ink); font: 800 34px/1 var(--display);
+  box-shadow: 0 8px 30px -10px rgba(215, 255, 60, .6);
+}
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-btn { width: 100%; text-align: left; color: var(--text); font: inherit; cursor: pointer; display: flex; }
+.row-btn .muted:last-child { font-size: 24px; line-height: 1; }
+
+.gate {
+  position: fixed; inset: 0; z-index: 50; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(215, 255, 60, .16), transparent 60%),
+    var(--bg);
+  padding: calc(var(--safe-t) + 36px) 20px calc(var(--safe-b) + 28px);
+}
+body.gated { overflow: hidden; }
+body.gated .tabbar, body.gated .rest { visibility: hidden; }
+.gate-inner { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.brand { text-align: center; margin-bottom: 10px; }
+.brand-mark {
+  display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 22px;
+  background: var(--volt); color: var(--volt-ink); box-shadow: 0 12px 40px -12px rgba(215, 255, 60, .7);
+}
+.brand-mark svg.i { width: 40px; height: 40px; stroke-width: 2.2; }
+.brand-name { margin-top: 14px; font: 800 46px/0.9 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.brand-tag { margin-top: 8px; font: 700 12px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--volt); }
+.gate-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 18px; }
+.gate-card h3 { margin: 0; font: 800 28px/1 var(--display); text-transform: uppercase; }
+.gate-card form { display: grid; gap: 12px; }
+.gate-card form .btn { margin-top: 4px; }
+.gate-field { display: grid; gap: 6px; }
+.gate-field > span { font: 700 11px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.gate-err {
+  margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; font-size: 14px;
+  background: rgba(255, 91, 79, .12); border: 1px solid rgba(255, 91, 79, .35); color: #ffb3ad;
+}
+.link { background: none; border: 0; padding: 0; color: var(--volt); font: 600 14px/1.4 inherit; cursor: pointer; }
+.gate-card > .link { display: block; margin: 14px auto 0; }
+.gate-switch { margin: 14px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+.gate-note { text-align: center; margin: -6px 0 0; }
+.gate .btn.ghost { width: 100%; }
+.sync-dot.offline { background: var(--muted); }

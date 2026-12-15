@@ -47,7 +47,7 @@ function save() {
   persist();
   // only wake sync when something that syncs changed (not every keystroke in a live workout)
   if (typeof Sync === 'undefined' || !Sync.user) return;
-  const { active, ...shared } = state;
+  const { active, owner, ...shared } = state;
   const now = JSON.stringify(shared);
   if (now !== lastShared) { lastShared = now; Sync.schedule(); }
 }
@@ -616,8 +616,8 @@ function viewTrackers() {
       </div>
       <button class="btn outline" style="margin-top:10px;width:100%" data-act="addT">${ic('plus')} Add tracker</button>
     </div>
-    <h2>Account & sync</h2>
-    ${typeof Sync !== 'undefined' ? Sync.cardHTML() : '<div class="card" id="syncCard"></div>'}
+    <h2>Account</h2>
+    ${typeof accountLinkHTML === 'function' ? accountLinkHTML() : ''}
     <h2>Settings & backup</h2>
     <div class="card">
       <div class="between setting" style="padding-top:0">
@@ -633,7 +633,7 @@ function viewTrackers() {
           ${REST_OPTIONS.filter(Boolean).map(s => `<option value="${s}" ${num(state.restDefault) === s ? 'selected' : ''}>${restLabel(s)}</option>`).join('')}
         </select>
       </div>
-      <p class="muted small">Data is stored only on this device. Export a backup now and then.</p>
+      <p class="muted small">Export a backup file now and then, especially if you use SetsBuddy without an account.</p>
       <div class="form-row">
         <button class="btn" data-act="export">Export backup</button>
         <label class="btn" style="text-align:center">Import backup<input type="file" accept="application/json,.json" data-field="import" hidden></label>
@@ -653,6 +653,7 @@ function render() {
   $('#kicker').textContent = live ? '● Live session' : new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   $('#title').textContent = live ? 'In session' : TITLES[tab];
   $('#view').innerHTML = VIEWS[tab]();
+  $('#acctBtn')?.classList.toggle('here', tab === 'account');
 }
 
 /* ---------- rest timer ---------- */
@@ -725,27 +726,6 @@ function logTracker(id) {
   if (existing) { existing.v = parseFloat(raw); existing.t = Date.now(); }
   else t.entries.push({ id: uid(), t: Date.now(), v: parseFloat(raw) });
   save(); render(); toast(`${t.name} logged`);
-}
-
-async function syncAuth(kind) {
-  const email = $('#syEmail').value.trim(), pass = $('#syPass').value;
-  if (!email || pass.length < 6) { toast('Enter your email and a 6+ character password'); return; }
-  const btns = document.querySelectorAll('#syncCard .btn');
-  btns.forEach(b => (b.disabled = true));
-  try {
-    if (kind === 'up') {
-      const signedIn = await Sync.signUp(email, pass);
-      toast(signedIn ? 'Account created · syncing' : 'Check your email to confirm, then sign in');
-    } else {
-      await Sync.signIn(email, pass);
-      toast('Signed in · syncing');
-    }
-    document.activeElement?.blur();
-  } catch (e) {
-    toast(/fetch|network/i.test(e.message || '') ? "Can't reach the sync server. Check your connection." : (e.message || 'Sign-in failed'));
-  } finally {
-    btns.forEach(b => (b.disabled = false));
-  }
 }
 
 function addTracker() {
@@ -871,9 +851,6 @@ const actions = {
     t.entries = t.entries.filter(e => e.id !== el.dataset.eid); bury(el.dataset.eid); save(); render();
   },
   unit: el => { state.unit = el.dataset.u; touchSettings(); save(); render(); },
-  syncSignIn: () => syncAuth('in'),
-  syncSignUp: () => syncAuth('up'),
-  syncSignOut: async () => { if (confirm('Sign out? Your data stays on this device.')) await Sync.signOut(); },
   syncNow: () => Sync.now(),
   export: () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });

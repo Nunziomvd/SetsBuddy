@@ -88,61 +88,82 @@ function sbMergeStates(local, remote) {
   };
 }
 
-const sbShareable = s => { const { active, ...rest } = s; return rest; };
+// What travels to the cloud: everything except the live workout and which account this device last synced with.
+const sbShareable = s => { const { active, owner, ...rest } = s; return rest; };
 
-/* ---------- client ---------- */
+/* ---------- auth + sync client ---------- */
 const Sync = (() => {
   const cfg = window.SETSBUDDY_CONFIG || {};
   const configured = !!(cfg.supabaseUrl && cfg.supabaseKey);
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
   let client = null, user = null, status = configured ? 'starting' : 'off', lastSync = 0, error = '';
-  let timer = null, busy = false, again = false;
+  let timer = null, busy = false, again = false, recovery = false;
+  const listeners = [];
+  const emit = () => listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
 
   const loadLib = () => new Promise((resolve, reject) => {
     if (window.supabase) return resolve();
     const s = document.createElement('script');
-    s.src = LIB; s.onload = resolve; s.onerror = () => reject(new Error('Could not load sync library (offline?)'));
+    s.src = LIB; s.onload = resolve; s.onerror = () => reject(new Error('offline'));
     document.head.appendChild(s);
   });
 
+  // The address emails (confirm, reset) send people back to: this app, wherever it is hosted.
+  const appUrl = () => location.origin + location.pathname;
+
   async function init() {
-    if (!configured) return;
+    if (!configured) { emit(); return; }
     try {
       await loadLib();
       client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
-        auth: { persistSession: true, autoRefreshToken: true, storageKey: 'setsbuddy-auth' }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'setsbuddy-auth' }
+      });
+      client.auth.onAuthStateChange((event, session) => {
+        const before = user?.id;
+        user = session?.user || null;
+        if (event === 'PASSWORD_RECOVERY') recovery = true;
+        if (!user) status = 'signedout';
+        else if (status === 'signedout' || status === 'starting') status = 'idle';
+        if (user && user.id !== before) now();
+        emit();
       });
       const { data } = await client.auth.getSession();
       user = data.session?.user || null;
       status = user ? 'idle' : 'signedout';
-      client.auth.onAuthStateChange((_event, session) => {
-        const before = user?.id;
-        user = session?.user || null;
-        status = user ? (status === 'signedout' ? 'idle' : status) : 'signedout';
-        if (user && user.id !== before) now();
-        refresh();
-      });
-      refresh();
+      // tidy tokens out of the address bar after an email link
+      if (/access_token|type=recovery|type=signup|error_description/.test(location.hash)) {
+        if (/type=recovery/.test(location.hash)) recovery = true;
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      emit();
       if (user) now();
     } catch (e) {
-      status = 'error'; error = e.message; refresh();
+      status = 'offline'; error = e.message === 'offline' ? 'Offline. Account features return when you are back online.' : e.message;
+      emit();
     }
   }
 
   async function now() {
     if (!client || !user) return;
     if (busy) { again = true; return; }
-    busy = true; status = 'syncing'; refresh();
+    busy = true; status = 'syncing'; emit();
     try {
       const { data, error: e1 } = await client.from('snapshots').select('data').eq('user_id', user.id).maybeSingle();
       if (e1) throw e1;
       const remote = data?.data || null;
-      const merged = remote ? sbMergeStates(state, remote) : state;
-      const localChanged = JSON.stringify(sbShareable(merged)) !== JSON.stringify(sbShareable(state));
+      // A different account signing in on this device starts from that account's data, not a mix of two people.
+      let local = state;
+      if (state.owner && state.owner !== user.id) {
+        local = Object.assign(defaultState(), { active: null, unit: state.unit });
+        local.routines = remote ? [] : local.routines;
+        local.trackers = remote ? [] : local.trackers;
+      }
+      const merged = remote ? sbMergeStates(local, remote) : local;
+      merged.owner = user.id;
+      const localChanged = JSON.stringify(merged) !== JSON.stringify(state);
       if (localChanged) {
         state = merged;
         persist();
-        // don't yank the screen out from under someone typing
         const typing = document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
         if (!typing && typeof picker !== 'undefined' && !picker) render();
       }
@@ -153,9 +174,9 @@ const Sync = (() => {
       }
       status = 'synced'; lastSync = Date.now(); error = '';
     } catch (e) {
-      status = 'error'; error = e.message || String(e);
+      status = 'error'; error = friendly(e);
     } finally {
-      busy = false; refresh();
+      busy = false; emit();
       if (again) { again = false; schedule(500); }
     }
   }
@@ -165,70 +186,72 @@ const Sync = (() => {
     clearTimeout(timer); timer = setTimeout(now, ms);
   }
 
-  async function signIn(email, password) {
-    const { error: e } = await client.auth.signInWithPassword({ email, password });
-    if (e) throw e;
+  function friendly(e) {
+    const m = (e && (e.message || e.error_description)) || String(e);
+    if (/fetch|network|offline/i.test(m)) return "Can't reach the server. Check your connection.";
+    if (/invalid login credentials/i.test(m)) return 'Wrong email or password.';
+    if (/email not confirmed/i.test(m)) return 'Confirm your email first. Check your inbox for the link.';
+    if (/already registered|already been registered|user already exists/i.test(m)) return 'That email already has an account. Sign in instead.';
+    if (/password should be at least|weak password/i.test(m)) return 'Use a password of at least 6 characters.';
+    if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
+    if (/same.*password|different from the old/i.test(m)) return 'Pick a password different from your current one.';
+    return m;
   }
-  async function signUp(email, password) {
-    const { data, error: e } = await client.auth.signUp({ email, password });
-    if (e) throw e;
-    return !!data.session; // false = email confirmation required
-  }
-  async function signOut() { await client.auth.signOut(); status = 'signedout'; refresh(); }
+  const guard = async fn => { if (!client) throw new Error("Can't reach the server. Check your connection."); try { return await fn(); } catch (e) { throw new Error(friendly(e)); } };
 
-  function ago(t) {
-    const s = Math.round((Date.now() - t) / 1000);
-    if (s < 10) return 'just now';
-    if (s < 60) return `${s}s ago`;
-    if (s < 3600) return `${Math.round(s / 60)} min ago`;
-    return new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  }
+  const api = {
+    init, now, schedule, configured,
+    get user() { return user; },
+    get status() { return status; },
+    get error() { return error; },
+    get lastSync() { return lastSync; },
+    get ready() { return status !== 'starting'; },
+    get recovery() { return recovery; },
+    get name() { return (user?.user_metadata?.name || '').trim(); },
+    onChange(fn) { listeners.push(fn); },
 
-  function cardHTML() {
-    if (!configured) return `<div class="card" id="syncCard"><div class="hero-k">Cloud sync</div>
-      <p class="muted small" style="margin:8px 0 0">Not set up yet. Each device keeps its own data until sync is connected.</p></div>`;
-    if (status === 'starting') return `<div class="card" id="syncCard"><div class="hero-k">Cloud sync</div><p class="muted small">Connecting…</p></div>`;
-    if (!user) return `
-      <div class="card" id="syncCard">
-        <div class="hero-k">Cloud sync</div>
-        <p class="muted small" style="margin:8px 0 12px">Sign in on every device with the same account to keep them in sync.</p>
-        ${status === 'error' ? `<p class="small" style="color:var(--danger);margin:0 0 10px">${esc(error)}</p>` : ''}
-        <div class="stack">
-          <input id="syEmail" type="email" autocomplete="email" inputmode="email" placeholder="Email" aria-label="Email">
-          <input id="syPass" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" aria-label="Password" data-enter="syncSignIn">
-        </div>
-        <div class="form-row" style="margin-top:10px">
-          <button class="btn primary" data-act="syncSignIn">Sign in</button>
-          <button class="btn" data-act="syncSignUp">Create account</button>
-        </div>
-      </div>`;
-    const label = status === 'syncing' ? 'Syncing…' : status === 'error' ? 'Sync problem' : lastSync ? `Synced ${ago(lastSync)}` : 'Signed in';
-    return `
-      <div class="card" id="syncCard">
-        <div class="between">
-          <div><div class="hero-k">Cloud sync</div>
-            <div style="margin-top:6px;font-weight:700"><span class="sync-dot ${status}"></span>${label}</div>
-            <div class="muted small">${esc(user.email || '')}</div></div>
-          <button class="btn small" data-act="syncNow" ${status === 'syncing' ? 'disabled' : ''}>Sync now</button>
-        </div>
-        ${status === 'error' ? `<p class="small" style="color:var(--danger);margin:10px 0 0">${esc(error)}</p>` : ''}
-        <button class="btn ghost small" style="margin-top:10px" data-act="syncSignOut">Sign out</button>
-      </div>`;
-  }
-
-  function refresh() {
-    const el = document.getElementById('syncCard');
-    if (!el || el.contains(document.activeElement)) return;
-    el.outerHTML = cardHTML();
-  }
+    signIn: (email, password) => guard(async () => {
+      const { error: e } = await client.auth.signInWithPassword({ email, password }); if (e) throw e;
+    }),
+    signUp: (name, email, password) => guard(async () => {
+      const { data, error: e } = await client.auth.signUp({
+        email, password, options: { data: { name }, emailRedirectTo: appUrl() }
+      });
+      if (e) throw e;
+      // Supabase hides "already registered" behind an empty identities list when confirmation is on
+      if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('already registered');
+      return !!data.session; // false = must confirm email first
+    }),
+    sendReset: email => guard(async () => {
+      const { error: e } = await client.auth.resetPasswordForEmail(email, { redirectTo: appUrl() }); if (e) throw e;
+    }),
+    setPassword: password => guard(async () => {
+      const { error: e } = await client.auth.updateUser({ password }); if (e) throw e;
+      recovery = false; emit();
+    }),
+    setName: name => guard(async () => {
+      const { data, error: e } = await client.auth.updateUser({ data: { name } }); if (e) throw e;
+      user = data.user; emit();
+    }),
+    signOut: () => guard(async () => {
+      if (user) await now();                  // last sync so nothing is left behind
+      await client.auth.signOut();
+      user = null; status = 'signedout'; recovery = false; emit();
+    }),
+    deleteAccount: () => guard(async () => {
+      const { error: e } = await client.rpc('delete_my_account'); if (e) throw e;
+      await client.auth.signOut().catch(() => {});
+      delete state.owner; persist();
+      user = null; status = 'signedout'; emit();
+    }),
+    dismissRecovery() { recovery = false; emit(); }
+  };
 
   // keep devices fresh
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') schedule(300); });
-  window.addEventListener('online', () => schedule(300));
+  window.addEventListener('online', () => { if (!client) init(); else schedule(300); });
   setInterval(() => { if (document.visibilityState === 'visible') schedule(0); }, 60000);
-  setInterval(() => { if (lastSync) refresh(); }, 30000);
+  setInterval(() => { if (lastSync) emit(); }, 30000);
 
-  return { init, now, schedule, signIn, signUp, signOut, cardHTML, get user() { return user; }, configured };
+  return api;
 })();
-
-Sync.init();

@@ -19,7 +19,10 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar"><div class="kicker" id="kicker"></div><h1 id="title">Workout</h1></header>
+  <header class="topbar">
+    <div><div class="kicker" id="kicker"></div><h1 id="title">Workout</h1></div>
+    <button id="acctBtn" class="avatar" data-act="tab" data-tab="account" aria-label="Account"></button>
+  </header>
   <main id="view"></main>
 
   <div id="rest" class="rest hidden" role="status">
@@ -33,6 +36,7 @@
   </div>
   <div id="toast" class="toast hidden"></div>
   <div id="sheet" class="sheet hidden"></div>
+  <div id="gate" class="gate hidden"></div>
 
   <nav class="tabbar">
     <button data-act="tab" data-tab="workout" aria-label="Workout">
@@ -49,5 +53,6 @@
   <script src="exercises.js"></script>
   <script src="app.js"></script>
   <script src="sync.js"></script>
+  <script src="account.js"></script>
 </body>
 </html>

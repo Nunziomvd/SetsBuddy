@@ -35,3 +35,25 @@ Without setup, each device keeps its own data. To sync your phone and computer:
 
 The anon key is meant to be public. Row-level security in `supabase.sql` keeps every account's data private.
 Merge rules are documented at the top of `sync.js`. Test them with `node tests/merge-test.js sync.js`.
+
+## Accounts
+
+The app opens on a welcome screen: sign in, create an account (name, email, password) or continue without one.
+The round button in the top-right corner opens **Account**, where you can change your display name or password,
+sync, sign out or delete the account. "Forgot password?" emails a reset link that opens the app on a
+"Choose a new password" screen.
+
+Deleting an account needs the `delete_my_account` function at the bottom of `supabase.sql`; run that part once in the Supabase SQL editor.
+
+## Hosting on Vercel
+
+The site is static, so there is no build step. In Vercel, choose **Add New → Project**, import the `SetsBuddy` GitHub repo,
+set Framework Preset to **Other**, leave the build command empty, and deploy. Every push to `main` redeploys.
+`vercel.json` makes sure updates to the offline cache (`sw.js`) reach phones quickly.
+
+After the first deploy, open Supabase → **Authentication → URL Configuration**:
+set **Site URL** to the Vercel address and add `https://<your-app>.vercel.app/**` under **Redirect URLs**,
+so confirmation and password-reset emails link back to the right site.
+
+Data saved on the phone is tied to the web address. Before switching, open the old site, sign in and let it sync.
+Then sign in on the new address and everything comes down.
