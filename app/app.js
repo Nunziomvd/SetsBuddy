@@ -37,8 +37,9 @@ function load() {
   } catch (e) { /* ignore */ }
   return defaultState();
 }
-let state = load();
+let state = typeof DEMO !== 'undefined' && DEMO ? demoState() : load();
 function persist() {
+  if (typeof DEMO !== 'undefined' && DEMO) return; // demo data is never saved
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch (e) { toast('Could not save on this device'); }
 }
@@ -54,7 +55,7 @@ function save() {
 const bury = id => { state.deleted = state.deleted || {}; state.deleted[id] = Date.now(); };
 const touchSettings = () => { state.settingsAt = Date.now(); };
 
-let tab = 'workout';
+let tab = (typeof DEMO !== 'undefined' && DEMO && new URLSearchParams(location.search).get('tab')) || 'workout';
 let editing = null;   // routine draft being edited
 let progressEx = null;
 const rest = { end: 0 };

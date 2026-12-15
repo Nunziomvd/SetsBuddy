@@ -34,7 +34,7 @@ Without setup, each device keeps its own data. To sync your phone and computer:
 4. In the app, open **Track → Account & sync**, create an account, and sign in with it on every device.
 
 The anon key is meant to be public. Row-level security in `supabase.sql` keeps every account's data private.
-Merge rules are documented at the top of `sync.js`. Test them with `node tests/merge-test.js sync.js`.
+Merge rules are documented at the top of `sync.js`. Test them with `node tests/merge-test.js app/sync.js`.
 
 ## Accounts
 
@@ -57,3 +57,10 @@ so confirmation and password-reset emails link back to the right site.
 
 Data saved on the phone is tied to the web address. Before switching, open the old site, sign in and let it sync.
 Then sign in on the new address and everything comes down.
+
+## Layout
+
+- `/` is the website (`index.html`, `site/`): features, screenshots and the install guide.
+  Opening it from the Home Screen skips straight to the app.
+- `/app/` is the app itself. `app/?demo` shows it filled with sample data (never saved); add
+  `&tab=history`, `&tab=progress`, `&tab=trackers` or `&live` to pick a screen. The screenshots in `site/img` come from it.

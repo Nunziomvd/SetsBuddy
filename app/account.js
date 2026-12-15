@@ -273,7 +273,7 @@ Sync.onChange(() => {
 });
 
 updateAvatar();
-Sync.init();
+if (!(typeof DEMO !== 'undefined' && DEMO)) Sync.init();
 
 /* ---------- moved-house notice on the old GitHub Pages address ---------- */
 if (/github\.io$/.test(location.hostname)) {

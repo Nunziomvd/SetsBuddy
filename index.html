@@ -3,56 +3,381 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SetsBuddy</title>
+  <title>SetsBuddy · The free workout tracker for your phone</title>
+  <meta name="description" content="Plan your week, log every set, keep your streak and watch your lifts climb. SetsBuddy is a free workout and habit tracker that installs straight from Safari. No App Store, no ads.">
   <meta name="theme-color" content="#0a0b0d">
   <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="SetsBuddy · The free workout tracker for your phone">
+  <meta property="og:description" content="Plan your week, log every set, keep your streak. Free, no ads, installs from Safari.">
+  <meta property="og:image" content="site/img/today.webp">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SetsBuddy">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="app/manifest.json">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-192.png">
+  <script>
+    // Opened from the Home Screen? Skip the website and go straight to the app.
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace('app/');
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site/site.css">
 </head>
 <body>
-  <header class="topbar">
-    <div><div class="kicker" id="kicker"></div><h1 id="title">Workout</h1></div>
-    <button id="acctBtn" class="avatar" data-act="tab" data-tab="account" aria-label="Account"></button>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.5-5.4 3.6-8.3.9 1.6 1.8 2.5 3 3 .2-2.6 1.4-4.9 3.4-6.5.2 2.9 3.5 5.6 3.5 10.6C19 18.3 16 21 12 21z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 17.5l5.5-5.5 4 4 7.5-8"/><path d="M15 8h5.5v5.5"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+      <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M17.5 3v4h-4M6.5 21v-4h4"/></symbol>
+      <symbol id="i-offline" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0V4zM12 13.5v4M8.5 20.5h7M7.5 6H4v1.5A3.5 3.5 0 0 0 7.6 11M16.5 6H20v1.5a3.5 3.5 0 0 1-3.6 3.5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="nav" id="top">
+    <a class="logo" href="#top" aria-label="SetsBuddy home">
+      <span class="logo-mark"><svg class="i"><use href="#i-dumbbell"/></svg></span>SetsBuddy
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-volt btn-sm" href="app/">Open app</a>
   </header>
-  <main id="view"></main>
 
-  <div id="rest" class="rest hidden" role="status">
-    <span><span class="lbl">Rest</span><strong id="restTime">1:30</strong></span>
-    <div>
-      <button class="btn small" data-act="restAdj" data-sec="-15">−15</button>
-      <button class="btn small" data-act="restAdj" data-sec="15">+15</button>
-      <button class="btn small primary" data-act="restSkip">Skip</button>
-    </div>
-    <span class="bar" id="restBar"></span>
-  </div>
-  <div id="toast" class="toast hidden"></div>
-  <div id="sheet" class="sheet hidden"></div>
-  <div id="gate" class="gate hidden"></div>
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span>100% free · No ads · No App Store</p>
+        <h1>Every set.<br>Every rep.<br><span class="hl">Every streak.</span></h1>
+        <p class="lede">SetsBuddy is the no-nonsense workout tracker that lives on your Home Screen. Plan your week, log sets in seconds, keep your streak alive and watch your numbers climb.</p>
+        <div class="cta-row">
+          <a class="btn btn-volt btn-lg" href="app/">Start training free <svg class="i"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#install"><svg class="i"><use href="#i-phone"/></svg> Add to your iPhone</a>
+        </div>
+        <ul class="ticks">
+          <li><svg class="i"><use href="#i-check"/></svg>Installs from Safari in 20 seconds</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Works offline at the gym</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Syncs phone and computer</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="glow"></div>
+        <figure class="phone phone-back"><img src="site/img/live.webp" alt="" width="390" height="844"></figure>
+        <figure class="phone phone-front"><img src="site/img/today.webp" alt="" width="390" height="844"></figure>
+        <div class="float-chip chip-a"><svg class="i"><use href="#i-flame"/></svg><b>9</b> week streak</div>
+        <div class="float-chip chip-b"><svg class="i"><use href="#i-trophy"/></svg>New PR · Bench 195 lb</div>
+      </div>
+    </section>
 
-  <nav class="tabbar">
-    <button data-act="tab" data-tab="workout" aria-label="Workout">
-      <svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Train</button>
-    <button data-act="tab" data-tab="history" aria-label="History">
-      <svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>History</button>
-    <button data-act="tab" data-tab="progress" aria-label="Progress">
-      <svg class="i" viewBox="0 0 24 24"><path d="M3.5 17.5l5.5-5.5 4 4 7.5-8"/><path d="M15 8h5.5v5.5"/></svg>Progress</button>
-    <button data-act="tab" data-tab="trackers" aria-label="Trackers">
-      <svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg>Track</button>
-  </nav>
+    <!-- STAT STRIP -->
+    <section class="strip" aria-label="SetsBuddy at a glance">
+      <div><b>227</b><span>exercises built in</span></div>
+      <div><b>$0</b><span>forever, no subscription</span></div>
+      <div><b>0</b><span>ads or tracking</span></div>
+      <div><b>20s</b><span>to install on iPhone</span></div>
+    </section>
 
-  <script src="config.js"></script>
-  <script src="exercises.js"></script>
-  <script src="app.js"></script>
-  <script src="sync.js"></script>
-  <script src="account.js"></script>
+    <!-- FEATURE ROWS -->
+    <section id="features" class="features">
+      <p class="kicker">Features</p>
+      <h2 class="section-title">Built for the way you<br><span class="hl">actually train</span></h2>
+
+      <article class="feature">
+        <figure class="phone"><img src="site/img/today.webp" alt="SetsBuddy Train screen showing today's Pull workout, the weekly plan and streaks" width="390" height="844" loading="lazy"></figure>
+        <div class="feature-copy">
+          <span class="tag"><svg class="i"><use href="#i-cal"/></svg>Weekly plan</span>
+          <h3>Know exactly what today is</h3>
+          <p>Set your split once: Push Monday, Pull Tuesday, rest Thursday. Every day SetsBuddy opens on today's workout, ready to start with one tap.</p>
+          <ul class="bullets">
+            <li>Push, Pull and Legs routines included to get you going</li>
+            <li>Session streak and week streak to keep you honest</li>
+            <li>Rest days never break your streak</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="feature flip">
+        <figure class="phone"><img src="site/img/live.webp" alt="A live workout in SetsBuddy with last session's numbers next to each set" width="390" height="844" loading="lazy"></figure>
+        <div class="feature-copy">
+          <span class="tag"><svg class="i"><use href="#i-timer"/></svg>In the gym</span>
+          <h3>Log a set before your breath comes back</h3>
+          <p>Last time's weight and reps sit right next to every set, so you always know what to beat. Tick a set and the rest timer starts on its own.</p>
+          <ul class="bullets">
+            <li>Previous numbers shown on every set</li>
+            <li>Auto rest timer, ±15 seconds with a tap</li>
+            <li>Big, sweaty-thumb-friendly buttons</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="feature">
+        <figure class="phone"><img src="site/img/progress.webp" alt="Progress chart of estimated one-rep max for Bench Press" width="390" height="844" loading="lazy"></figure>
+        <div class="feature-copy">
+          <span class="tag"><svg class="i"><use href="#i-chart"/></svg>Progress</span>
+          <h3>Watch the line go up</h3>
+          <p>Pick any lift to see your top weight, estimated one-rep max and every session charted over time. SetsBuddy spots your personal records for you.</p>
+          <ul class="bullets">
+            <li>Estimated 1-rep max for every exercise</li>
+            <li>Automatic PR badges when you beat your best</li>
+            <li>Volume per session at a glance</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="feature flip">
+        <figure class="phone"><img src="site/img/history.webp" alt="Workout history with a 12-week training calendar" width="390" height="844" loading="lazy"></figure>
+        <div class="feature-copy">
+          <span class="tag"><svg class="i"><use href="#i-list"/></svg>History</span>
+          <h3>Twelve weeks of work, one glance</h3>
+          <p>A training calendar shows which days you showed up and which you missed. Every workout is saved, and you can repeat any session in one tap.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <figure class="phone"><img src="site/img/track.webp" alt="Trackers for body weight, water and sleep with charts" width="390" height="844" loading="lazy"></figure>
+        <div class="feature-copy">
+          <span class="tag"><svg class="i"><use href="#i-pulse"/></svg>Trackers</span>
+          <h3>Track more than lifting</h3>
+          <p>Body weight, water, sleep, steps, protein: add a tracker for anything you count daily, log it in a second and see the trend.</p>
+        </div>
+      </article>
+
+      <div class="grid">
+        <div class="cell"><svg class="i"><use href="#i-search"/></svg><h4>227 exercises</h4><p>Searchable by muscle group, plus your own custom exercises.</p></div>
+        <div class="cell"><svg class="i"><use href="#i-list"/></svg><h4>Your routines</h4><p>Build workouts with sets, rep targets, rest times and notes.</p></div>
+        <div class="cell"><svg class="i"><use href="#i-sync"/></svg><h4>Sync everywhere</h4><p>Free account keeps your phone and computer in step.</p></div>
+        <div class="cell"><svg class="i"><use href="#i-offline"/></svg><h4>Works offline</h4><p>No signal in the basement gym? Keep logging; it syncs later.</p></div>
+        <div class="cell"><svg class="i"><use href="#i-lock"/></svg><h4>Private by default</h4><p>No ads, no trackers. An account is optional.</p></div>
+        <div class="cell"><svg class="i"><use href="#i-share"/></svg><h4>Export anytime</h4><p>Download a backup of all your data whenever you like.</p></div>
+      </div>
+    </section>
+
+    <!-- INSTALL GUIDE -->
+    <section id="install" class="install">
+      <p class="kicker">Install guide</p>
+      <h2 class="section-title">Put SetsBuddy on your<br><span class="hl">Home Screen</span></h2>
+      <p class="section-sub">No App Store, no download, no storage hogging. It installs straight from your browser and opens full screen like any other app.</p>
+
+      <div class="tabs" role="tablist" aria-label="Choose your device">
+        <button role="tab" id="tab-iphone" aria-controls="panel-iphone" aria-selected="true">iPhone &amp; iPad</button>
+        <button role="tab" id="tab-android" aria-controls="panel-android" aria-selected="false">Android</button>
+        <button role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="false">Computer</button>
+      </div>
+
+      <!-- iPhone -->
+      <div class="panel" id="panel-iphone" role="tabpanel" aria-labelledby="tab-iphone">
+        <ol class="steps">
+          <li class="step">
+            <div class="shot">
+              <svg viewBox="0 0 260 300" role="img" aria-label="Safari showing the SetsBuddy app">
+                <rect x="40" y="6" width="180" height="300" rx="28" class="frame"/>
+                <rect x="48" y="14" width="164" height="300" rx="21" class="screen"/>
+                <rect x="100" y="20" width="60" height="16" rx="8" fill="#000"/>
+                <text x="62" y="62" class="t-k">TUESDAY</text>
+                <text x="62" y="84" class="t-h">TRAIN</text>
+                <rect x="60" y="96" width="140" height="92" rx="12" class="card"/>
+                <text x="72" y="118" class="t-k">TODAY</text>
+                <text x="72" y="142" class="t-h">PULL</text>
+                <rect x="72" y="156" width="116" height="22" rx="8" class="volt"/>
+                <rect x="60" y="198" width="140" height="40" rx="12" class="card"/>
+                <rect x="48" y="246" width="164" height="60" class="bar"/>
+                <rect x="60" y="256" width="140" height="28" rx="14" class="url"/>
+                <text x="130" y="275" text-anchor="middle" class="t-url">setsbuddy.vercel.app</text>
+              </svg>
+            </div>
+            <div class="step-copy">
+              <span class="num">1</span>
+              <h4>Open SetsBuddy in Safari</h4>
+              <p>On your iPhone, open <b>Safari</b> and go to <a href="app/">setsbuddy.vercel.app/app</a>. It has to be Safari: other browsers on iPhone can't add apps to the Home Screen.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="shot">
+              <svg viewBox="0 0 260 300" role="img" aria-label="Safari toolbar with the Share button highlighted">
+                <rect x="40" y="6" width="180" height="300" rx="28" class="frame"/>
+                <rect x="48" y="14" width="164" height="300" rx="21" class="screen"/>
+                <rect x="60" y="40" width="140" height="150" rx="12" class="card dim"/>
+                <rect x="48" y="206" width="164" height="100" class="bar"/>
+                <rect x="60" y="216" width="140" height="28" rx="14" class="url"/>
+                <text x="130" y="235" text-anchor="middle" class="t-url">setsbuddy.vercel.app</text>
+                <g class="tool"><path d="M74 266l-6 6 6 6"/><path d="M98 266l6 6-6 6"/>
+                  <rect x="178" y="263" width="16" height="16" rx="4"/><rect x="182" y="259" width="16" height="16" rx="4"/></g>
+                <circle cx="130" cy="272" r="20" class="ring"/>
+                <g class="tool hot"><path d="M130 260v14M124.5 265l5.5-5.5 5.5 5.5"/><path d="M125 270h-3.5v13h17v-13H135"/></g>
+                <g class="tap"><circle cx="146" cy="290" r="9"/></g>
+              </svg>
+            </div>
+            <div class="step-copy">
+              <span class="num">2</span>
+              <h4>Tap the Share button</h4>
+              <p>It's the square with an arrow pointing up, in the toolbar at the bottom. On newer iOS versions, tap <b>•••</b> first, then <b>Share</b>.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="shot">
+              <svg viewBox="0 0 260 300" role="img" aria-label="Share sheet with Add to Home Screen highlighted">
+                <rect x="40" y="6" width="180" height="300" rx="28" class="frame"/>
+                <rect x="48" y="14" width="164" height="300" rx="21" class="screen"/>
+                <rect x="48" y="70" width="164" height="236" rx="18" class="sheet"/>
+                <rect x="118" y="78" width="24" height="4" rx="2" fill="#3a3d44"/>
+                <rect x="60" y="94" width="26" height="26" rx="7" class="volt"/>
+                <text x="94" y="106" class="t-b">SetsBuddy</text>
+                <text x="94" y="119" class="t-s">setsbuddy.vercel.app</text>
+                <rect x="60" y="134" width="140" height="30" rx="9" class="row"/><text x="72" y="153" class="t-r">Copy</text>
+                <rect x="60" y="170" width="140" height="30" rx="9" class="row"/><text x="72" y="189" class="t-r">Add to Reading List</text>
+                <rect x="56" y="206" width="148" height="36" rx="11" class="row hot-row"/>
+                <text x="68" y="229" class="t-r hot-t">Add to Home Screen</text>
+                <g class="tool hot"><rect x="179" y="216" width="15" height="15" rx="4"/><path d="M186.5 219.5v8M182.5 223.5h8"/></g>
+                <rect x="60" y="248" width="140" height="30" rx="9" class="row"/><text x="72" y="267" class="t-r">Find on Page</text>
+                <g class="tap"><circle cx="150" cy="236" r="9"/></g>
+              </svg>
+            </div>
+            <div class="step-copy">
+              <span class="num">3</span>
+              <h4>Choose “Add to Home Screen”</h4>
+              <p>Scroll down the list that pops up and tap <b>Add to Home Screen</b>.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="shot">
+              <svg viewBox="0 0 260 300" role="img" aria-label="Add to Home Screen screen with the Add button highlighted">
+                <rect x="40" y="6" width="180" height="300" rx="28" class="frame"/>
+                <rect x="48" y="14" width="164" height="300" rx="21" class="screen"/>
+                <text x="62" y="52" class="t-c">Cancel</text>
+                <circle cx="192" cy="48" r="15" class="ring"/>
+                <text x="192" y="52" text-anchor="middle" class="t-add">Add</text>
+                <text x="130" y="80" text-anchor="middle" class="t-b">Add to Home Screen</text>
+                <rect x="60" y="94" width="140" height="70" rx="12" class="row"/>
+                <image href="icons/icon-180.png" x="70" y="105" width="48" height="48" clip-path="inset(0 round 11px)"/>
+                <text x="128" y="124" class="t-b">SetsBuddy</text>
+                <line x1="128" y1="132" x2="192" y2="132" stroke="#33363d"/>
+                <text x="128" y="148" class="t-s">setsbuddy.vercel…</text>
+                <rect x="60" y="174" width="140" height="34" rx="10" class="row"/>
+                <text x="70" y="195" class="t-r">Open as Web App</text>
+                <rect x="170" y="183" width="24" height="15" rx="7.5" fill="#34c759"/><circle cx="186.5" cy="190.5" r="6" fill="#fff"/>
+                <g class="tap"><circle cx="204" cy="62" r="9"/></g>
+              </svg>
+            </div>
+            <div class="step-copy">
+              <span class="num">4</span>
+              <h4>Tap “Add”</h4>
+              <p>Keep the name <b>SetsBuddy</b>. If you see <b>Open as Web App</b>, leave it switched on. Then tap <b>Add</b> in the top-right corner.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="shot">
+              <svg viewBox="0 0 260 300" role="img" aria-label="iPhone Home Screen with the SetsBuddy icon">
+                <defs><linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d2230"/><stop offset="1" stop-color="#0d0f14"/></linearGradient></defs>
+                <rect x="40" y="6" width="180" height="300" rx="28" class="frame"/>
+                <rect x="48" y="14" width="164" height="300" rx="21" fill="url(#wall)"/>
+                <rect x="100" y="20" width="60" height="16" rx="8" fill="#000"/>
+                <g fill="#2a2f3b"><rect x="62" y="52" width="30" height="30" rx="8"/><rect x="101" y="52" width="30" height="30" rx="8"/><rect x="140" y="52" width="30" height="30" rx="8"/><rect x="179" y="52" width="30" height="30" rx="8" opacity=".0"/>
+                  <rect x="62" y="102" width="30" height="30" rx="8"/><rect x="101" y="102" width="30" height="30" rx="8"/><rect x="140" y="102" width="30" height="30" rx="8"/></g>
+                <circle cx="194" cy="117" r="24" class="ring"/>
+                <image href="icons/icon-180.png" x="179" y="102" width="30" height="30" clip-path="inset(0 round 8px)"/>
+                <text x="194" y="145" text-anchor="middle" class="t-tiny">SetsBuddy</text>
+                <rect x="58" y="262" width="144" height="38" rx="14" fill="#2a2f3b" opacity=".7"/>
+              </svg>
+            </div>
+            <div class="step-copy">
+              <span class="num">5</span>
+              <h4>Done. Open it from your Home Screen</h4>
+              <p>SetsBuddy now has its own icon and opens full screen, with no Safari bars. Sign in or create a free account to back up and sync your workouts.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Android -->
+      <div class="panel" id="panel-android" role="tabpanel" aria-labelledby="tab-android" hidden>
+        <ol class="steps compact">
+          <li class="step"><div class="step-copy"><span class="num">1</span><h4>Open in Chrome</h4><p>Go to <a href="app/">setsbuddy.vercel.app/app</a> in Chrome.</p></div></li>
+          <li class="step"><div class="step-copy"><span class="num">2</span><h4>Tap ⋮ (top right)</h4><p>Open Chrome's menu, then tap <b>Add to Home screen</b> or <b>Install app</b>.</p></div></li>
+          <li class="step"><div class="step-copy"><span class="num">3</span><h4>Tap Install</h4><p>SetsBuddy appears with your other apps and opens full screen.</p></div></li>
+        </ol>
+      </div>
+
+      <!-- Desktop -->
+      <div class="panel" id="panel-desktop" role="tabpanel" aria-labelledby="tab-desktop" hidden>
+        <ol class="steps compact">
+          <li class="step"><div class="step-copy"><span class="num">1</span><h4>Open in Chrome or Edge</h4><p>Go to <a href="app/">setsbuddy.vercel.app/app</a>.</p></div></li>
+          <li class="step"><div class="step-copy"><span class="num">2</span><h4>Click the install icon</h4><p>It's at the right end of the address bar (a screen with a down arrow). Or open the browser menu and choose <b>Install SetsBuddy</b>.</p></div></li>
+          <li class="step"><div class="step-copy"><span class="num">3</span><h4>Plan from the big screen</h4><p>Sign in with the same account as your phone and your routines and history are already there.</p></div></li>
+        </ol>
+        <p class="note">On a Mac with Safari: choose <b>File → Add to Dock</b>.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="faq">
+      <p class="kicker">FAQ</p>
+      <h2 class="section-title">Questions, <span class="hl">answered</span></h2>
+      <details open>
+        <summary>Is it really free?</summary>
+        <p>Yes. No subscription, no trial, no premium tier, no ads, and nothing locked behind a paywall.</p>
+      </details>
+      <details>
+        <summary>Why isn't it in the App Store?</summary>
+        <p>It doesn't need to be. SetsBuddy is a web app: you add it from Safari and it gets its own icon, opens full screen and works offline. You also get updates automatically, with nothing to download.</p>
+      </details>
+      <details>
+        <summary>Do I need an account?</summary>
+        <p>No. You can start right away and everything is saved on your device. A free account (just an email and password) backs your data up and syncs it between your phone and computer.</p>
+      </details>
+      <details>
+        <summary>Does it work without signal?</summary>
+        <p>Yes. Once it's on your Home Screen, SetsBuddy keeps working with no connection. If you're signed in, your workouts sync next time you're online.</p>
+      </details>
+      <details>
+        <summary>Where is my data stored?</summary>
+        <p>On your device, and if you sign in, in your private cloud copy, which only your account can read. You can export a backup file or delete your account at any time from the app.</p>
+      </details>
+      <details>
+        <summary>I switched phones. How do I get my workouts back?</summary>
+        <p>Sign in with the same account on the new phone and everything comes down automatically. Without an account, use <b>Export backup</b> on the old phone and <b>Import backup</b> on the new one (both are on the Track tab).</p>
+      </details>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final">
+      <div class="final-card">
+        <span class="logo-mark big"><svg class="i"><use href="#i-dumbbell"/></svg></span>
+        <h2>Your next PR starts<br><span class="hl">with one tap.</span></h2>
+        <p>Free forever. Ready in 20 seconds.</p>
+        <div class="cta-row center">
+          <a class="btn btn-volt btn-lg" href="app/">Open SetsBuddy <svg class="i"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#install">How to install</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="logo"><span class="logo-mark"><svg class="i"><use href="#i-dumbbell"/></svg></span>SetsBuddy</span>
+    <span>Free workout &amp; habit tracker · Made for lifters</span>
+    <a href="app/">Open app →</a>
+  </footer>
+
+  <script src="site/site.js"></script>
 </body>
 </html>
