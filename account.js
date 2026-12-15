@@ -274,3 +274,12 @@ Sync.onChange(() => {
 
 updateAvatar();
 Sync.init();
+
+/* ---------- moved-house notice on the old GitHub Pages address ---------- */
+if (/github\.io$/.test(location.hostname)) {
+  const NEW_HOME = 'https://setsbuddy.vercel.app/';
+  const bar = document.createElement('a');
+  bar.className = 'moved'; bar.href = NEW_HOME;
+  bar.innerHTML = '<b>SetsBuddy has moved.</b> Sign in and sync here first, then tap to open the new address →';
+  document.body.appendChild(bar);
+}

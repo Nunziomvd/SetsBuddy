@@ -386,3 +386,11 @@ body.gated .tabbar, body.gated .rest { visibility: hidden; }
 .gate-note { text-align: center; margin: -6px 0 0; }
 .gate .btn.ghost { width: 100%; }
 .sync-dot.offline { background: var(--muted); }
+.moved {
+  position: fixed; left: 12px; right: 12px; top: calc(var(--safe-t) + 8px); z-index: 55;
+  display: block; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.35; text-decoration: none;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--volt);
+}
+.moved b { color: var(--volt); }
+body:has(.moved) .topbar { padding-top: calc(var(--safe-t) + 74px); }
+body:has(.moved) .gate { padding-top: calc(var(--safe-t) + 96px); }

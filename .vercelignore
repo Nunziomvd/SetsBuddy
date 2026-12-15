@@ -1,0 +1,6 @@
+.claude
+tests
+*.md
+supabase.sql
+.env*
+.vercel
